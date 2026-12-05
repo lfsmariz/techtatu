@@ -38,6 +38,12 @@ test('all internal /blog/ and /en/blog/ links resolve to existing blog posts', (
 
 	for (const filePath of files) {
 		const content = readFileSync(filePath, 'utf8');
+		assert.doesNotMatch(
+			content,
+			/(?<!\[)\bLINK\b/,
+			`Unlinked placeholder "LINK" found in ${filePath}`,
+		);
+
 		const links = extractInternalBlogLinks(content);
 		for (const target of links) {
 			const isEnglish = target.startsWith('/en/blog/');
@@ -49,15 +55,22 @@ test('all internal /blog/ and /en/blog/ links resolve to existing blog posts', (
 	}
 });
 
-test('000002-criando-um-gerador links to 000002-base-code drafts in PT-BR and EN', () => {
+test('base-code articles are linked in PT-BR and EN and marked as drafts', () => {
 	const blogRoot = BLOG_DIR.pathname;
-	const ptArticle = readFileSync(join(blogRoot, '000002-criando-um-gerador.md'), 'utf8');
-	const enArticle = readFileSync(join(blogRoot, 'en', '000002-criando-um-gerador.md'), 'utf8');
-	const ptBaseCode = readFileSync(join(blogRoot, '000002-base-code.md'), 'utf8');
-	const enBaseCode = readFileSync(join(blogRoot, 'en', '000002-base-code.md'), 'utf8');
+	const pairs = [
+		{ article: '000002-criando-um-gerador', target: '000002-base-code' },
+		{ article: '000003-economizando-tokens', target: '000003-base-code' },
+	];
 
-	assert.match(ptArticle, /\[LINK\]\(\/blog\/000002-base-code\/\)/);
-	assert.match(enArticle, /\[LINK\]\(\/en\/blog\/000002-base-code\/\)/);
-	assert.match(ptBaseCode, /^draft:\s*true$/m);
-	assert.match(enBaseCode, /^draft:\s*true$/m);
+	for (const { article, target } of pairs) {
+		const ptArticle = readFileSync(join(blogRoot, `${article}.md`), 'utf8');
+		const enArticle = readFileSync(join(blogRoot, 'en', `${article}.md`), 'utf8');
+		const ptBaseCode = readFileSync(join(blogRoot, `${target}.md`), 'utf8');
+		const enBaseCode = readFileSync(join(blogRoot, 'en', `${target}.md`), 'utf8');
+
+		assert.ok(ptArticle.includes(`[LINK](/blog/${target}/)`), `Missing PT-BR link to ${target}`);
+		assert.ok(enArticle.includes(`[LINK](/en/blog/${target}/)`), `Missing EN link to ${target}`);
+		assert.match(ptBaseCode, /^draft:\s*true$/m);
+		assert.match(enBaseCode, /^draft:\s*true$/m);
+	}
 });

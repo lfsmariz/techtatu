@@ -256,5 +256,5 @@ This text was only meant to clarify RAG’s embedding layer, one part of the mag
 <br/>
 <br/>
 
-##### Article base code: LINK
+##### Article base code: [LINK](/en/blog/000003-base-code/)
 ##### Want to learn more about the Mentorship? Contact me on <a href="https://www.linkedin.com/in/luizfilipesmariz/" target="_blank">Linkedin</a>

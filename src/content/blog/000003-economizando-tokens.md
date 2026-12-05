@@ -256,5 +256,5 @@ Esse foi um texto apenas para elucidar a camada de embedding do RAG, parte da m�
 <br/>
 <br/>
 
-##### Código base do artigo: LINK
+##### Código base do artigo: [LINK](/blog/000003-base-code/)
 ##### Quer Saber mais sobre a Mentoria me chama no <a href="https://www.linkedin.com/in/luizfilipesmariz/" target="_blank">Linkedin</a>
