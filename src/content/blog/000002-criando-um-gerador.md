@@ -407,4 +407,4 @@ type Box struct {
 
 ```
 
-Para quem quiser ver o código completo, só olhar no LINK
+Para quem quiser ver o código completo, só olhar no [LINK](/blog/000002-base-code/)
