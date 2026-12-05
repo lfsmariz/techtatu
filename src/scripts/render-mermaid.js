@@ -1,78 +1,78 @@
 const MERMAID_FONT_FAMILY =
 	'"Atkinson", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
-const MERMAID_THEME_VARIABLES = {
+const MERMAID_PALETTES = {
 	light: {
 		darkMode: false,
-		background: 'transparent',
-		fontFamily: MERMAID_FONT_FAMILY,
-		fontSize: '15px',
-		primaryColor: '#eef2ff',
-		primaryTextColor: '#182032',
-		primaryBorderColor: '#4c60e6',
-		secondaryColor: '#f3f6fc',
-		secondaryTextColor: '#182032',
-		secondaryBorderColor: '#b9c6e4',
-		tertiaryColor: '#e6ecfa',
-		tertiaryTextColor: '#182032',
-		tertiaryBorderColor: '#8ea1cc',
-		lineColor: '#4a5c88',
-		defaultLinkColor: '#4a5c88',
-		arrowheadColor: '#4a5c88',
-		textColor: '#182032',
-		mainBkg: '#eef2ff',
-		nodeBkg: '#eef2ff',
-		nodeBorder: '#4c60e6',
-		clusterBkg: '#f3f6fc',
+		primary: '#eef2ff',
+		primaryText: '#182032',
+		primaryBorder: '#4c60e6',
+		secondary: '#f3f6fc',
+		secondaryText: '#182032',
+		secondaryBorder: '#b9c6e4',
+		tertiary: '#e6ecfa',
+		tertiaryBorder: '#8ea1cc',
+		line: '#4a5c88',
+		clusterBg: '#f3f6fc',
 		clusterBorder: '#c2cde6',
-		edgeLabelBackground: '#f8faff',
-		titleColor: '#0f1219',
-		actorBkg: '#eef2ff',
-		actorBorder: '#4c60e6',
-		actorTextColor: '#182032',
-		actorLineColor: '#4a5c88',
-		signalColor: '#4a5c88',
-		signalTextColor: '#182032',
-		noteBkgColor: '#f3f6fc',
-		noteBorderColor: '#8ea1cc',
-		noteTextColor: '#182032',
+		edgeLabelBg: '#f8faff',
+		title: '#0f1219',
+		noteBorder: '#8ea1cc',
 	},
 	dark: {
 		darkMode: true,
-		background: 'transparent',
-		fontFamily: MERMAID_FONT_FAMILY,
-		fontSize: '15px',
-		primaryColor: '#252e42',
-		primaryTextColor: '#edf1fc',
-		primaryBorderColor: '#7b90f2',
-		secondaryColor: '#1f2738',
-		secondaryTextColor: '#e0e6f3',
-		secondaryBorderColor: '#4b5a7a',
-		tertiaryColor: '#2c3750',
-		tertiaryTextColor: '#edf1fc',
-		tertiaryBorderColor: '#61749c',
-		lineColor: '#98acff',
-		defaultLinkColor: '#98acff',
-		arrowheadColor: '#98acff',
-		textColor: '#e0e6f3',
-		mainBkg: '#252e42',
-		nodeBkg: '#252e42',
-		nodeBorder: '#7b90f2',
-		clusterBkg: '#1a2030',
+		primary: '#252e42',
+		primaryText: '#edf1fc',
+		primaryBorder: '#7b90f2',
+		secondary: '#1f2738',
+		secondaryText: '#e0e6f3',
+		secondaryBorder: '#4b5a7a',
+		tertiary: '#2c3750',
+		tertiaryBorder: '#61749c',
+		line: '#98acff',
+		clusterBg: '#1a2030',
 		clusterBorder: '#455270',
-		edgeLabelBackground: '#1d2331',
-		titleColor: '#f4f7ff',
-		actorBkg: '#252e42',
-		actorBorder: '#7b90f2',
-		actorTextColor: '#edf1fc',
-		actorLineColor: '#98acff',
-		signalColor: '#98acff',
-		signalTextColor: '#edf1fc',
-		noteBkgColor: '#1f2738',
-		noteBorderColor: '#5c6e96',
-		noteTextColor: '#e0e6f3',
+		edgeLabelBg: '#1d2331',
+		title: '#f4f7ff',
+		noteBorder: '#5c6e96',
 	},
 };
+
+const buildThemeVariables = (palette) => ({
+	darkMode: palette.darkMode,
+	background: 'transparent',
+	fontFamily: MERMAID_FONT_FAMILY,
+	fontSize: '15px',
+	primaryColor: palette.primary,
+	primaryTextColor: palette.primaryText,
+	primaryBorderColor: palette.primaryBorder,
+	secondaryColor: palette.secondary,
+	secondaryTextColor: palette.secondaryText,
+	secondaryBorderColor: palette.secondaryBorder,
+	tertiaryColor: palette.tertiary,
+	tertiaryTextColor: palette.primaryText,
+	tertiaryBorderColor: palette.tertiaryBorder,
+	lineColor: palette.line,
+	defaultLinkColor: palette.line,
+	arrowheadColor: palette.line,
+	textColor: palette.secondaryText,
+	mainBkg: palette.primary,
+	nodeBkg: palette.primary,
+	nodeBorder: palette.primaryBorder,
+	clusterBkg: palette.clusterBg,
+	clusterBorder: palette.clusterBorder,
+	edgeLabelBackground: palette.edgeLabelBg,
+	titleColor: palette.title,
+	actorBkg: palette.primary,
+	actorBorder: palette.primaryBorder,
+	actorTextColor: palette.primaryText,
+	actorLineColor: palette.line,
+	signalColor: palette.line,
+	signalTextColor: palette.primaryText,
+	noteBkgColor: palette.secondary,
+	noteBorderColor: palette.noteBorder,
+	noteTextColor: palette.secondaryText,
+});
 
 const ERROR_TEXT = 'Diagram unavailable; source is shown below.';
 
@@ -99,7 +99,7 @@ const getMermaidConfig = (theme = 'light') => {
 		securityLevel: 'strict',
 		theme: 'base',
 		fontFamily: MERMAID_FONT_FAMILY,
-		themeVariables: { ...MERMAID_THEME_VARIABLES[mode] },
+		themeVariables: buildThemeVariables(MERMAID_PALETTES[mode]),
 		themeCSS: [
 			'.node rect, .node .basic.label-container { rx: 10px; ry: 10px; stroke-width: 1.5px; }',
 			'.cluster rect { rx: 12px; ry: 12px; }',
@@ -176,6 +176,35 @@ const showDiagramError = (container, source, doc) => {
 	}
 };
 
+const isStaleRender = (root, generation) => latestTokenByRoot.get(root) !== generation;
+
+const showAllDiagramErrors = (diagrams, doc) => {
+	for (const container of diagrams) {
+		showDiagramError(container, getDiagramSource(container), doc);
+	}
+};
+
+const renderSingleDiagram = async ({ container, index, activeTheme, generation, root, doc, mermaid }) => {
+	const source = getDiagramSource(container);
+	try {
+		const { svg } = await mermaid.render(`mermaid-diagram-${index}-${activeTheme}-${generation}`, source);
+		if (isStaleRender(root, generation)) return;
+		const svgElement = parseMermaidSvg(svg, doc);
+		svgElement.setAttribute('role', 'img');
+		svgElement.setAttribute('aria-label', 'Mermaid diagram');
+		applySvgSizing(svgElement);
+		container.classList?.remove('mermaid-diagram--error');
+		container.replaceChildren(svgElement);
+		if (container.dataset) {
+			container.dataset.mermaidTheme = activeTheme;
+		}
+	} catch {
+		if (!isStaleRender(root, generation)) {
+			showDiagramError(container, source, doc);
+		}
+	}
+};
+
 const defaultLoadMermaid = async () => (await import('mermaid')).default;
 
 const renderMermaid = (root = globalThis.document, options = {}) => {
@@ -192,40 +221,30 @@ const renderMermaid = (root = globalThis.document, options = {}) => {
 	latestTokenByRoot.set(root, generation);
 
 	const run = async () => {
-		if (latestTokenByRoot.get(root) !== generation) return;
+		if (isStaleRender(root, generation)) return;
 
 		let mermaid;
 		try {
 			mermaid = await loadMermaid();
 			mermaid.initialize(getMermaidConfig(activeTheme));
 		} catch {
-			if (latestTokenByRoot.get(root) !== generation) return;
-			for (const container of diagrams) {
-				showDiagramError(container, getDiagramSource(container), doc);
+			if (!isStaleRender(root, generation)) {
+				showAllDiagramErrors(diagrams, doc);
 			}
 			return;
 		}
 
 		for (let index = 0; index < diagrams.length; index += 1) {
-			if (latestTokenByRoot.get(root) !== generation) return;
-			const container = diagrams[index];
-			const source = getDiagramSource(container);
-			try {
-				const { svg } = await mermaid.render(`mermaid-diagram-${index}-${activeTheme}-${generation}`, source);
-				if (latestTokenByRoot.get(root) !== generation) return;
-				const svgElement = parseMermaidSvg(svg, doc);
-				svgElement.setAttribute('role', 'img');
-				svgElement.setAttribute('aria-label', 'Mermaid diagram');
-				applySvgSizing(svgElement);
-				container.classList?.remove('mermaid-diagram--error');
-				container.replaceChildren(svgElement);
-				if (container.dataset) {
-					container.dataset.mermaidTheme = activeTheme;
-				}
-			} catch {
-				if (latestTokenByRoot.get(root) !== generation) return;
-				showDiagramError(container, source, doc);
-			}
+			if (isStaleRender(root, generation)) return;
+			await renderSingleDiagram({
+				container: diagrams[index],
+				index,
+				activeTheme,
+				generation,
+				root,
+				doc,
+				mermaid,
+			});
 		}
 	};
 
@@ -249,7 +268,7 @@ const observeMermaidTheme = (doc = globalThis.document, options = {}) => {
 		const nextTheme = resolveMermaidTheme(doc);
 		if (nextTheme === currentTheme) return;
 		currentTheme = nextTheme;
-		renderMermaid(doc, { ...options, theme: nextTheme });
+		void renderMermaid(doc, { ...options, theme: nextTheme });
 	});
 
 	observer.observe(doc.documentElement, {
@@ -261,7 +280,7 @@ const observeMermaidTheme = (doc = globalThis.document, options = {}) => {
 };
 
 if (typeof document !== 'undefined') {
-	renderMermaid(document);
+	void renderMermaid(document);
 	observeMermaidTheme(document);
 }
 
