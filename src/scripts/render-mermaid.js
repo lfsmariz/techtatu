@@ -235,16 +235,17 @@ const renderMermaid = (root = globalThis.document, options = {}) => {
 };
 
 const observeMermaidTheme = (doc = globalThis.document, options = {}) => {
+	const Observer = options.MutationObserver ?? globalThis.MutationObserver;
 	if (
 		!doc?.documentElement ||
-		typeof MutationObserver === 'undefined' ||
+		typeof Observer !== 'function' ||
 		!doc.querySelectorAll?.('[data-mermaid-diagram]')?.length
 	) {
 		return () => {};
 	}
 
 	let currentTheme = resolveMermaidTheme(doc);
-	const observer = new MutationObserver(() => {
+	const observer = new Observer(() => {
 		const nextTheme = resolveMermaidTheme(doc);
 		if (nextTheme === currentTheme) return;
 		currentTheme = nextTheme;
