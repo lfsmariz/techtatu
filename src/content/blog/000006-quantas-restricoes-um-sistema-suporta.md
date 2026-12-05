@@ -50,13 +50,13 @@ E, depois:
 
 > É proibido olhar para a direita quando estiver chovendo.
 
-A segunda condição, considerada isoladamente, não é equivalente à primeira. Mas, se já é proibido olhar para a direita em qualquer situação, a chuva não muda nada. A nova regra não elimina uma única possibilidade adicional. Isso importa porque **contar documentos, frases ou requisitos não é o mesmo que contar restrições que efetivamente reduzem o espaço de soluções**. Uma especificação pode ter 500 regras e continuar permitindo as mesmas configurações que outra com 20. A quantidade, sozinha, diz muito pouco sobre o que o sistema consegue ou não fazer.
+A segunda condição, considerada isoladamente, não é equivalente à primeira. Mas, se já é proibido olhar para a direita em qualquer situação, a chuva não muda nada. A nova regra não elimina uma única possibilidade adicional. Isso importa porque **contar documentos, frases ou requisitos não é o mesmo que contar restrições que efetivamente reduzem o espaço de soluções**. Uma especificação pode ter 500 regras e continuar permitindo as mesmas configurações que outra com 20. A quantidade de restrições, sozinha, não determina quantas soluções existem.
 
 Para deixar mais preciso, chamemos de `Ω` (*ômega*) o universo de configurações possíveis e de `S(R)` o subconjunto das configurações que respeitam todas as restrições de `R`. Ao acrescentar uma condição `r`, temos:
 
 `S(R ∪ {r}) ⊆ S(R)`
 
-Ou seja, **acrescentar uma restrição não aumenta o conjunto de soluções válidas**. Ele pode permanecer igual, diminuir ou ficar vazio. Se a regra nova não muda `S(R)`, ela é redundante em relação ao conjunto atual, mesmo que não seja uma cópia textual de nenhuma regra anterior. E aqui aparece algo que acho especialmente interessante: *redundância não é uma propriedade que precisamos analisar apenas entre duas regras isoladas*. Uma condição pode ser consequência de várias outras combinadas.
+Ou seja, **acrescentar uma restrição não aumenta o conjunto de soluções válidas**. Ele pode permanecer igual, diminuir ou ficar vazio. Se a regra nova não muda `S(R)`, ela é redundante em relação ao conjunto atual, mesmo que não seja uma cópia textual de nenhuma regra anterior. E aqui aparece algo que acho especialmente interessante: *a redundância não se resume à comparação entre duas regras*. Uma condição pode ser consequência de várias outras combinadas.
 
 ## Existe, então, um limite?
 
@@ -64,7 +64,7 @@ Depende do universo que estamos considerando. Eu sei, "depende" é provavelmente
 
 Se acrescentarmos outra condição que elimina essa última configuração, passamos para zero. Agora é insatisfatível. Em um universo finito de `N` configurações, uma sequência em que **cada nova restrição reduz estritamente** o conjunto de soluções pode ter, no máximo, `N` reduções até chegar ao vazio. Para continuar com pelo menos uma solução, são no máximo `N - 1` reduções.
 
-Isso não significa que exista um limite de `N` documentos, requisitos ou expressões que alguém possa escrever. Podemos continuar acrescentando condições que não alteram as soluções. O limite se aplica às reduções efetivas do espaço de possibilidades, sob essas premissas. Agora troca as configurações finitas por uma variável real `x`. Começamos com `x ≥ 0`. Depois exigimos `x ≥ 1`, `x ≥ 2`, `x ≥ 3`... Para qualquer quantidade **finita** dessas condições, ainda encontramos uma solução. Basta escolher um valor suficientemente alto.
+Esse limite vale para reduções efetivas, não para a quantidade de requisitos ou expressões que alguém possa escrever. Agora troca as configurações finitas por uma variável real `x`. Começamos com `x ≥ 0`. Depois exigimos `x ≥ 1`, `x ≥ 2`, `x ≥ 3`... Para qualquer quantidade **finita** dessas condições, ainda encontramos uma solução. Basta escolher um valor suficientemente alto.
 
 Mas se exigirmos todas as condições `x ≥ n` para cada número natural `n`, simultaneamente, não existe número real que satisfaça o conjunto inteiro. Cada etapa finita funciona. O conjunto infinito completo, não.
 
@@ -79,11 +79,11 @@ flowchart LR
     D -. "Exigir o conjunto infinito" .-> E
 ```
 
-Não é uma peculiaridade do software. É uma diferença matemática entre restringir um domínio finito e trabalhar com um domínio infinito. E é um bom motivo para desconfiar de qualquer afirmação do tipo "um sistema só aguenta tantas restrições".
+Não é uma peculiaridade do software. Em um universo finito, se um conjunto de restrições é insatisfatível, algum subconjunto finito dele já é insatisfatível: basta escolher, para cada configuração, uma condição que a exclua. No exemplo com os reais, isso não acontece. O domínio infinito permite essa situação, mas não a torna inevitável. Mesmo duas restrições, como `x ≥ 1` e `x ≤ 0`, podem ser incompatíveis. Por isso, quando alguém diz que um sistema só aguenta tantas restrições, precisamos perguntar se está contando regras ou reduções efetivas e qual é o universo considerado.
 
 ## Quando a matemática encontra a arquitetura
 
-Agora imagina um serviço que começou pequeno, executado numa única instância. Para economizar trabalho, as sessões dos usuários ficam na memória do processo. Nada de errado, necessariamente. Dado aquele contexto, foi uma escolha perfeitamente razoável. Só que o produto cresce. Surge um novo requisito: precisamos executar várias instâncias atendendo requisições dos mesmos usuários. A feature pode parecer simples numa descrição: "habilitar escalabilidade horizontal". Só colocar mais réplicas, certo? Bom, talvez não.
+Agora imagina um serviço que começou pequeno, executado numa única instância. Para economizar trabalho, as sessões dos usuários ficam na memória do processo. Nada de errado, necessariamente. Dado aquele contexto, pode ter sido uma escolha razoável. Só que o produto cresce. Surge um novo requisito: precisamos executar várias instâncias atendendo requisições dos mesmos usuários. A feature pode parecer simples numa descrição: "habilitar escalabilidade horizontal". Só colocar mais réplicas, certo? Bom, talvez não.
 
 Se a sessão de um usuário está na memória da instância A, o que acontece quando a próxima requisição chega à instância B? Podemos manter afinidade de sessão, externalizar o estado ou redesenhar o comportamento. Cada alternativa traz custos, garantias e limitações diferentes. Percebe que o novo requisito não exige necessariamente abandonar todo o sistema? Mas ele obriga a revisitar premissas anteriores. A decisão sobre onde armazenar sessão não foi tomada no vácuo.
 
@@ -100,9 +100,9 @@ flowchart TD
     D --> E
 ```
 
-Mas cuidado com a analogia. Na matemática, uma especificação pode ser insatisfatível porque nenhuma solução possível respeita todas as restrições. Na engenharia, uma arquitetura **já implementada** pode simplesmente não atender a um requisito novo, embora outra arquitetura consiga. São situações diferentes.
+Mas cuidado com a analogia. Na matemática, uma especificação pode ser insatisfatível porque nenhuma solução possível respeita todas as restrições. Na engenharia, uma arquitetura **já implementada** pode simplesmente não atender a um requisito novo, embora outra arquitetura consiga. São situações diferentes. O que podemos aproveitar da analogia é a ideia de representar as decisões que mantemos como condições sobre as arquiteturas possíveis. Nesse modelo, acrescentar condições pode reduzir o espaço de soluções, não alterá-lo ou esvaziá-lo.
 
-Nem todo trade-off produz uma contradição, mas toda decisão arquitetural assumida como condição impõe alguma restrição ao sistema. Essa restrição pode eliminar possibilidades ou ser redundante diante das condições que já existem. Escolher memória local para sessões, por exemplo, pode reduzir custo e complexidade inicial, ao preço de dificultar certas estratégias de distribuição. Nada disso torna o sistema automaticamente insatisfatível. A contradição só aparece quando exigimos condições que não podem coexistir no modelo considerado.
+Nem todo trade-off produz uma contradição, mas, quando assumimos uma decisão arquitetural como condição que uma solução precisa respeitar, ela passa a compor o conjunto de restrições. Essa restrição pode eliminar possibilidades ou ser redundante diante das condições que já existem. Uma preferência por determinada tecnologia, sem a obrigação de mantê-la, por exemplo, não é uma restrição nesse sentido. E nem toda decisão é fácil de traduzir em uma condição formal. No nosso exemplo, manter as sessões em memória local evita a necessidade de um armazenamento externo de sessões, mas uma instância não tem acesso direto à memória da outra. Nada disso torna o sistema automaticamente insatisfatível. A contradição só aparece quando exigimos condições que não podem coexistir no modelo considerado.
 
 E existe outro detalhe: satisfatibilidade não nos diz quanto custa encontrar ou implementar a solução. Um conjunto de requisitos pode ser satisfatível e ainda assim exigir uma mudança economicamente absurda, ou uma busca computacional difícil. A lógica responde se existe solução **dentro do modelo**. Ela não entrega automaticamente uma estimativa de esforço, um diagrama de arquitetura ou um orçamento aprovado.
 
@@ -118,7 +118,7 @@ A provocação é um pouco diferente: **quando acrescentamos uma funcionalidade,
 
 Ainda não tenho uma resposta fechada. Aliás, seria curioso começar um texto sobre satisfatibilidade inventando uma solução universal para um problema que mal delimitamos. Mas há uma pergunta que vale levar adiante: se decisões anteriores estabelecem restrições, **como identificar quando uma nova exigência torna necessário revisá-las?** Não basta contar quantas decisões foram registradas. Uma única condição pode entrar em choque com algo importante; milhares de condições redundantes podem não mudar absolutamente nada.
 
-Talvez o que devêssemos acompanhar não seja apenas o volume de decisões, mas as relações entre elas, as premissas que as sustentam e as possibilidades que deixam de existir conforme o software evolui. Isso já nos leva para outro problema, mais próximo da rotina de engenharia, e especialmente incômodo quando começamos a produzir especificações numa velocidade maior do que conseguimos revisá-las.
+Talvez o que devêssemos acompanhar não seja apenas o volume de decisões, mas as relações entre elas, as premissas que as sustentam e as possibilidades que deixam de existir conforme o software evolui. Isso já nos leva para outro problema, mais próximo da rotina de engenharia. Ele fica especialmente incômodo quando começamos a produzir especificações mais rápido do que conseguimos revisá-las.
 
 Mas essa conversa fica para o próximo texto. Por enquanto, me interessa guardar uma distinção simples: **um sistema com uma única solução possível ainda funciona dentro das regras. Um sistema sem solução possível precisa mudar suas regras, seu domínio ou suas expectativas.** E talvez algumas das discussões mais caras em arquitetura comecem quando percebemos essa diferença tarde demais.
 
