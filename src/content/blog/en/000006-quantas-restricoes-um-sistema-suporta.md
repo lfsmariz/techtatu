@@ -54,13 +54,13 @@ And then:
 
 The second condition, on its own, isn't equivalent to the first. But if looking right is already forbidden in every situation, the rain changes nothing. The new rule doesn't eliminate a single additional possibility. That's why **counting documents, sentences, or requirements isn't the same as counting constraints that actually shrink the solution space**.
 
-A specification could contain 500 rules and still allow exactly the same configurations as another with 20. The number alone tells us very little about what the system can or cannot do. To make this more precise, let's call the universe of possible configurations `Ω` (omega), and let `S(C)` be the subset of configurations that satisfy every constraint in `C`.
+A specification could contain 500 rules and still allow exactly the same configurations as another with 20. The number of constraints alone doesn't determine how many solutions exist. To make this more precise, let's call the universe of possible configurations `Ω` (omega), and let `S(C)` be the subset of configurations that satisfy every constraint in `C`.
 
 When we add a condition `c`, we get:
 
 `S(C ∪ {c}) ⊆ S(C)`
 
-In other words, **adding a constraint cannot increase the set of valid solutions**. That set can stay the same, shrink, or become empty. If the new rule doesn't change `S(C)`, it's redundant relative to the current set, even if it isn't a word-for-word copy of an existing rule. And here's the interesting bit: *redundancy isn't something we can always determine by comparing two rules in isolation*. One condition can follow from several others combined.
+In other words, **adding a constraint cannot increase the set of valid solutions**. That set can stay the same, shrink, or become empty. If the new rule doesn't change `S(C)`, it's redundant relative to the current set, even if it isn't a word-for-word copy of an existing rule. And here's the interesting bit: *redundancy isn't just about comparing two rules*. One condition can follow from several others combined.
 
 ## So is there a limit?
 
@@ -68,7 +68,7 @@ It depends on the universe we're considering. I know, "it depends" is probably s
 
 We might go from 100 to 70, from 70 to 12, and from 12 to one. At that last step, the system is **fully determined within that model**: there's only one acceptable configuration left. It's still satisfiable. Add another condition that eliminates that final configuration, and we're down to zero. Now it's unsatisfiable.
 
-In a finite universe of `N` configurations, a sequence in which **every new constraint strictly reduces** the solution set can have at most `N` reductions before reaching the empty set. If we want to retain at least one solution, there can be at most `N - 1` such reductions. This doesn't mean there's a limit of `N` documents, requirements, or expressions that someone can write. We can keep adding conditions that don't change the solutions. The bound applies to effective reductions of the solution space, under those assumptions.
+In a finite universe of `N` configurations, a sequence in which **every new constraint strictly reduces** the solution set can have at most `N` reductions before reaching the empty set. If we want to retain at least one solution, there can be at most `N - 1` such reductions. This bound applies to effective reductions, not to the number of requirements or expressions someone can write.
 
 Now replace the finite configurations with a real-valued variable `x`. We start with `x ≥ 0`, then require `x ≥ 1`, `x ≥ 2`, `x ≥ 3`, and so on. For any **finite** number of these conditions, we can still find a solution. Just choose a sufficiently large value. But if we require `x ≥ n` for every natural number `n`, all at once, no real number satisfies the entire collection. Every finite stage works. The complete infinite set doesn't.
 
@@ -83,11 +83,11 @@ flowchart LR
     D -. "Require the infinite set" .-> E
 ```
 
-This isn't some software-specific oddity. It's a mathematical difference between restricting a finite domain and working with an infinite one. And it's a good reason to be skeptical whenever someone claims that "a system can only handle so many constraints."
+This isn't some software-specific oddity. In a finite universe, if a set of constraints is unsatisfiable, some finite subset is already unsatisfiable: just pick, for each configuration, a condition that rules it out. In our example over the reals, that doesn't happen. An infinite domain makes this situation possible, but not inevitable. Even two constraints, such as `x ≥ 1` and `x ≤ 0`, can be incompatible. So when someone says a system can only handle so many constraints, we need to ask whether they're counting rules or effective reductions, and what universe they're considering.
 
 ## When mathematics meets architecture
 
-Now imagine a service that started small, running on a single instance. To save time and effort, user sessions live in the process's memory. There's nothing necessarily wrong with that. Given the original context, it may have been a perfectly reasonable choice. But the product grows, and a new requirement appears: we need several instances handling requests from the same users.
+Now imagine a service that started small, running on a single instance. To save time and effort, user sessions live in the process's memory. There's nothing necessarily wrong with that. Given the original context, it may have been a reasonable choice. But the product grows, and a new requirement appears: we need several instances handling requests from the same users.
 
 The feature might sound simple on a ticket: "enable horizontal scaling." Just add more replicas, right? Well, maybe not. If a user's session lives in instance A's memory, what happens when the next request reaches instance B? We could use session affinity, move state to an external store, or redesign the behavior. Each option comes with its own costs, guarantees, and limitations.
 
@@ -106,9 +106,9 @@ flowchart TD
     D --> E
 ```
 
-But there's a catch in this analogy. In mathematics, a specification can be unsatisfiable because no possible solution respects every constraint. In engineering, an architecture that's **already implemented** might simply fail to meet a new requirement even though another architecture could. Those are different situations.
+But there's a catch in this analogy. In mathematics, a specification can be unsatisfiable because no possible solution respects every constraint. In engineering, an architecture that's **already implemented** might simply fail to meet a new requirement even though another architecture could. Those are different situations. What we can take from the analogy is the idea of representing the decisions we keep as conditions on possible architectures. In that model, adding conditions can shrink the solution space, leave it unchanged, or make it empty.
 
-Not every trade-off creates a contradiction, but every architectural decision we adopt as a condition imposes some constraint on the system. That constraint may rule out possibilities or be redundant given the conditions already in place. Keeping sessions in local memory, for example, can reduce initial cost and complexity while making certain distribution strategies harder. None of that automatically makes the system unsatisfiable. A contradiction only arises when we require conditions that cannot coexist within the model we're considering.
+Not every trade-off creates a contradiction, but when we adopt an architectural decision as a condition a solution must satisfy, it becomes part of the set of constraints. That constraint may rule out possibilities or be redundant given the conditions already in place. A preference for a particular technology, without a requirement to keep it, for example, isn't a constraint in this sense. And not every decision is easy to translate into a formal condition. In our example, keeping sessions in local memory avoids the need for an external session store, but one instance cannot directly access another instance's memory. None of that automatically makes the system unsatisfiable. A contradiction only arises when we require conditions that cannot coexist within the model we're considering.
 
 There's another detail: satisfiability doesn't tell us how expensive it is to find or implement a solution. A set of requirements can be satisfiable and still demand an economically absurd change, or a computationally difficult search. Logic tells us whether a solution exists **within the model**. It doesn't automatically give us an effort estimate, an architecture diagram, or an approved budget.
 
@@ -126,7 +126,7 @@ I don't have a definitive answer yet. It would be rather funny to start an artic
 
 Counting recorded decisions isn't enough. A single condition can clash with something important; thousands of redundant conditions might change absolutely nothing. Maybe what we should track isn't just the volume of decisions, but the relationships between them, the assumptions supporting them, and the possibilities that disappear as the software evolves.
 
-That brings us to another problem, one that's closer to everyday engineering and particularly uncomfortable when we start producing specifications faster than we can review them. But that's a conversation for the next article. For now, I want to keep one distinction in mind: **a system with exactly one possible solution still works within its rules. A system with no possible solution needs to change its rules, its domain, or its expectations.** And perhaps some of the most expensive architecture discussions begin when we notice that difference too late.
+That brings us to another problem, one that's closer to everyday engineering. It becomes particularly uncomfortable when we start producing specifications faster than we can review them. But that's a conversation for the next article. For now, I want to keep one distinction in mind: **a system with exactly one possible solution still works within its rules. A system with no possible solution needs to change its rules, its domain, or its expectations.** And perhaps some of the most expensive architecture discussions begin when we notice that difference too late.
 
 ---
 
