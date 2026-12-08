@@ -2,6 +2,7 @@
 title: 'Quantas regras você precisa rever quando muda uma decisão?'
 description: 'Um evento no último segundo de uma sessão ajuda a entender quais requisitos recuperar, o que comparar e quem decide qual regra continua valendo.'
 pubDate: '2026-12-07'
+heroImage: '../../assets/software-develop.webp'
 draft: false
 locale: pt-BR
 translationKey: 000007-quantas-regras-rever-quando-muda-uma-decisao
