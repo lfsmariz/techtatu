@@ -7,10 +7,10 @@ const { locale = 'pt-BR' } = Astro.props;
 ---
 
 <footer>
-	&copy; {today.getFullYear()} Luiz Mariz. All rights reserved.
+	&copy; {today.getFullYear()} Luiz Mariz. {locale === 'en' ? 'All rights reserved.' : 'Todos os direitos reservados.'}
 	<div class="social-links">
-		<a href="https://www.linkedin.com/in/luizfilipesmariz/" target="_blank">
-			<span class="sr-only">Go to my GitHub repo</span>
+		<a href="https://www.linkedin.com/in/luizfilipesmariz/" target="_blank" rel="noopener noreferrer">
+			<span class="sr-only">LinkedIn</span>
 			<svg viewBox="0 0 26 26" aria-hidden="true" width="32" height="32">
 				<path
 					fill="currentColor"
@@ -19,7 +19,7 @@ const { locale = 'pt-BR' } = Astro.props;
 			</svg>
 		</a>
 
-		<a href="https://github.com/lfsmariz" target="_blank">
+		<a href="https://github.com/lfsmariz" target="_blank" rel="noopener noreferrer">
 			<span class="sr-only">Go to my GitHub repo</span>
 			<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32"
 				><path
@@ -30,7 +30,7 @@ const { locale = 'pt-BR' } = Astro.props;
 			</svg>
 		</a>
 
-		<a href={withBase('/rss.xml')} target="_blank">
+		<a href={withBase('/rss.xml')} target="_blank" rel="noopener noreferrer">
 			<span class="sr-only">Go to my RSS feed</span>
 			<svg
 				fill="currentColor"
@@ -59,7 +59,8 @@ const { locale = 'pt-BR' } = Astro.props;
 <style>
 	footer {
 		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		background: rgb(var(--surface-raised));
+		border-top: 1px solid rgb(var(--gray-light));
 		color: rgb(var(--gray));
 		text-align: center;
 	}
