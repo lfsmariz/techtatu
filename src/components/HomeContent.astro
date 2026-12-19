@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import cover from '../assets/tech-tatu-labirinto.webp';
+import FormattedDate from './FormattedDate.astro';
+import { withBase } from '../lib/paths.js';
+
+interface Props { locale: 'pt-BR' | 'en' }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const blog = en ? '/en/blog/' : '/blog/';
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.locale === locale))
+  .sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 3);
+---
+<main class="home">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="intro">
+      <span class="editorial-label">{en ? 'Notes on building and reading' : 'Notas de trabalho e leitura'}</span>
+      <h1 id="home-title">{en ? 'What I learn by building.' : 'O que aprendo construindo.'}</h1>
+      <p>{en ? 'A personal notebook on software, books and how we think through ideas.' : 'Um caderno pessoal sobre software, livros e como a gente raciocina.'}</p>
+      <a class="editorial-cta" href={withBase(blog)}>{en ? 'Explore the blog' : 'Ver os textos'}</a>
+    </div>
+    <Image class="hero-art" src={cover} width={960} height={480} loading="eager" fetchpriority="high"
+      alt={en ? 'An armadillo studies a maze with a cup of coffee in the middle.' : 'Um tatu observa um labirinto com uma xícara de café no centro.'} />
+  </section>
+  <section class="recent" aria-labelledby="recent-title">
+    <h2 id="recent-title">{en ? 'Latest posts' : 'Textos recentes'}</h2>
+    <ul>
+      {posts.map((post) => <li>
+        <FormattedDate date={post.data.pubDate} locale={locale} />
+        <a href={withBase(`${blog}${post.id.replace(/^en\//, '')}/`)}>{post.data.title}</a>
+      </li>)}
+    </ul>
+  </section>
+</main>
+<style>
+  .home { width: 1120px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: clamp(1.4rem, 5vw, 4rem); align-items: center; }
+  h1 { margin-top: .65rem; font-family: Georgia, serif; font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1.03; letter-spacing: -.035em; }
+  .intro p { max-width: 30rem; color: rgb(var(--gray)); }
+  .hero-art { display: block; width: 100%; border: 1px solid rgb(var(--gray-light)); box-shadow: var(--box-shadow); }
+  :global([data-theme="dark"]) .hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  :global([data-theme="dark"]) .hero-art { transform: rotate(-1.2deg); }
+  .recent { margin-top: clamp(2.4rem, 6vw, 5rem); border-top: 1px solid rgb(var(--gray-light)); padding-top: 1.3rem; }
+  .recent h2 { font: bold clamp(1.6rem, 3vw, 2.4rem) Georgia, serif; }
+  .recent ul { list-style: none; margin: .6rem 0 0; padding: 0; }
+  .recent li { display: flex; gap: .8rem 1.2rem; padding: .6rem 0; border-bottom: 1px solid rgb(var(--gray-light)); }
+  .recent li :global(time) { min-width: 8rem; color: rgb(var(--gray)); font-size: .9rem; }
+  @media (max-width: 720px) {
+    .hero, :global([data-theme="dark"]) .hero { grid-template-columns: 1fr; }
+    .recent li { flex-direction: column; gap: .2rem; }
+  }
+</style>

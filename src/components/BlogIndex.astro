@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseHead from './BaseHead.astro';
+import Footer from './Footer.astro';
+import FormattedDate from './FormattedDate.astro';
+import Header from './Header.astro';
+import { SITE_TITLE } from '../consts';
+import { withBase } from '../lib/paths.js';
+
+interface Props { locale: 'pt-BR' | 'en' }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const labels = en
+  ? { 'software-develop': 'Development', sec_info: 'Security', 'carrer-culture': 'Career and culture', 'gadgets-hardware': 'Hardware', technews: 'Tech news', other: 'Other' }
+  : { 'software-develop': 'Desenvolvimento', sec_info: 'Segurança', 'carrer-culture': 'Carreira e cultura', 'gadgets-hardware': 'Hardware', technews: 'Notícias tech', other: 'Outros' };
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.locale === locale))
+  .sort((a, b) => +b.data.pubDate - +a.data.pubDate)
+  .map((post) => {
+    const file = post.data.heroImage?.src.split('/').pop();
+    const topic = (Object.keys(labels) as (keyof typeof labels)[])
+      .find((key) => file?.startsWith(`${key}.`) || file?.startsWith(`${key}_`)) ?? 'other';
+    return { ...post, topic };
+  });
+const topics = (Object.keys(labels) as (keyof typeof labels)[])
+  .filter((topic) => posts.some((post) => post.topic === topic));
+const description = en ? 'Software engineering, culture and tech curiosities.' : 'Engenharia, cultura e curiosidades tech.';
+---
+<!doctype html>
+<html lang={locale}>
+  <head><BaseHead title={`Blog | ${SITE_TITLE}`} description={description} locale={locale} /></head>
+  <body>
+    <Header />
+    <main class="blog-index">
+      <header class="blog-intro">
+        <h1>Blog</h1>
+        <p>{description}</p>
+      </header>
+      {topics.length > 1 && <div class="filters" hidden data-blog-filters role="group" aria-label={en ? 'Filter posts' : 'Filtrar textos'}>
+        <button type="button" data-topic="all" aria-pressed="true">{en ? 'All' : 'Todos'}</button>
+        {topics.map((topic) => <button type="button" data-topic={topic} aria-pressed="false">{labels[topic]}</button>)}
+      </div>}
+      <ul class="posts" aria-label={en ? 'Posts' : 'Textos'}>
+        {posts.map((post, index) => <li class:list={['post', { lead: index === 0 }]} data-blog-topic={post.topic}>
+          <a class="card" href={withBase(`${en ? '/en' : ''}/blog/${post.id.replace(/^en\//, '')}/`)}>
+            {post.data.heroImage && <Image class="cover" src={post.data.heroImage} width={index === 0 ? 960 : 640}
+              height={index === 0 ? 480 : 320} loading={index === 0 ? 'eager' : 'lazy'} alt="" />}
+            <div class="details">
+              <span class="category">{labels[post.topic]}</span>
+              <h2>{post.data.title}</h2>
+              <p>{post.data.description}</p>
+              <FormattedDate date={post.data.pubDate} locale={locale} />
+            </div>
+          </a>
+        </li>)}
+      </ul>
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>('[data-blog-filters]')) {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button[data-topic]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-blog-topic]')];
+    group.hidden = false;
+    group.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-topic]');
+      if (!button || !buttons.includes(button)) return;
+      buttons.forEach((candidate) => candidate.setAttribute('aria-pressed', String(candidate === button)));
+      let first = true;
+      for (const card of cards) {
+        card.hidden = button.dataset.topic !== 'all' && card.dataset.blogTopic !== button.dataset.topic;
+        card.classList.toggle('lead', first && !card.hidden);
+        if (!card.hidden) first = false;
+      }
+    });
+  }
+</script>
+<style>
+  .blog-index { width: 1120px; }
+  .blog-intro h1 { font: bold clamp(2.7rem, 6vw, 4.7rem)/1 Georgia, serif; letter-spacing: -.035em; }
+  .blog-intro p { color: rgb(var(--gray)); margin: .65rem 0 1.25rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1rem 1.5rem; }
+  .filters[hidden], .post[hidden] { display: none; }
+  .filters button { border: 1px solid rgb(var(--gray-light)); padding: .42rem .86rem; border-radius: 100px; background: rgb(var(--surface-raised)); color: rgb(var(--black)); cursor: pointer; font: inherit; font-size: .9rem; }
+  .filters button[aria-pressed="true"] { background: var(--brand-green); border-color: var(--brand-green); color: #14254f; font-weight: bold; }
+  .posts { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(1rem, 3vw, 1.65rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post.lead { grid-column: 1/-1; }
+  .card { display: flex; flex-direction: column; height: 100%; background: rgb(var(--surface-raised)); border: 1px solid rgb(var(--gray-light)); border-radius: 12px; overflow: hidden; text-decoration: none; color: rgb(var(--gray-dark)); }
+  .card:hover h2 { text-decoration: underline; text-underline-offset: .14em; }
+  .cover { display: block; width: 100%; aspect-ratio: 2/1; object-fit: cover; border-radius: 0; }
+  .details { padding: .95rem 1.1rem 1.05rem; }
+  .details h2 { font: bold clamp(1.15rem, 2.3vw, 1.6rem)/1.2 Georgia, serif; margin-top: .5rem; }
+  .details p { color: rgb(var(--gray)); margin: .4rem 0; font-size: .94rem; }
+  .details :global(time) { color: rgb(var(--gray)); font-size: .85rem; }
+  .category { font-size: .78rem; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .lead .card { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; }
+  .lead .details { padding: clamp(.95rem, 3vw, 2rem); }
+  .lead .details h2 { font-size: clamp(1.35rem, 3vw, 2.6rem); }
+  @media (max-width: 720px) {
+    .posts, .lead .card { grid-template-columns: 1fr; }
+  }
+</style>

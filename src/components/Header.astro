@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import avatar from "../assets/tech-tatu-avatar.webp";
 import { SITE_TITLE } from "../consts";
 import HeaderLink from "./HeaderLink.astro";
 import { withBase, withoutBase } from "../lib/paths.js";
@@ -18,15 +20,15 @@ const locale = isEnglish ? "en" : "pt-BR";
 
 <header>
 	<nav>
-		<h2><a href={homeHref}>{SITE_TITLE}</a></h2>
+		<a class="wordmark" href={homeHref}><Image src={avatar} width={42} height={42} alt="" />{SITE_TITLE}</a>
 		<div class="internal-links">
-			<HeaderLink href={localizedPath("/")}>Home</HeaderLink>
+			<HeaderLink href={localizedPath("/")}>{isEnglish ? "Home" : "Início"}</HeaderLink>
 			<HeaderLink href={localizedPath("/blog")}>Blog</HeaderLink>
-			<HeaderLink href={localizedPath("/about")}>About</HeaderLink>
+			<HeaderLink href={localizedPath("/about")}>{isEnglish ? "About" : "Sobre"}</HeaderLink>
 		</div>
 		<div class="social-links">
-			<a href="https://www.linkedin.com/in/luizfilipesmariz/" target="_blank">
-				<span class="sr-only">Go to my GitHub repo</span>
+			<a href="https://www.linkedin.com/in/luizfilipesmariz/" target="_blank" rel="noopener noreferrer">
+				<span class="sr-only">LinkedIn</span>
 				<svg
 					viewBox="0 0 26 26"
 					aria-hidden="true"
@@ -39,7 +41,7 @@ const locale = isEnglish ? "en" : "pt-BR";
 					></path>
 				</svg>
 			</a>
-			<a href="https://github.com/lfsmariz" target="_blank">
+			<a href="https://github.com/lfsmariz" target="_blank" rel="noopener noreferrer">
 				<span class="sr-only">Go to my GitHub repo</span>
 				<svg
 					viewBox="0 0 16 16"
@@ -52,7 +54,7 @@ const locale = isEnglish ? "en" : "pt-BR";
 					></path></svg
 				>
 			</a>
-			<a href={withBase('/rss.xml')} target="_blank">
+			<a href={withBase('/rss.xml')} target="_blank" rel="noopener noreferrer">
 				<span class="sr-only">Go to my RSS feed</span>
 				<svg
 					fill="currentColor"
@@ -136,19 +138,18 @@ const locale = isEnglish ? "en" : "pt-BR";
 		margin: 0;
 		padding: 0 clamp(1rem, 4vw, 2.5rem);
 		background: rgb(var(--surface));
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
+		border-bottom: 1px solid rgb(var(--gray-light));
 	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-		line-height: 1;
+	nav .wordmark {
+		display: inline-flex;
+		align-items: center;
+		gap: .55rem;
+		padding-inline: 0;
+		font-weight: bold;
+		font-size: clamp(1rem, 2.8vw, 1.4rem);
 		white-space: nowrap;
 	}
-
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
-	}
+	.wordmark img { width: 2.3rem; height: 2.3rem; border-radius: 50%; }
 	nav {
 		position: relative;
 		display: flex;
